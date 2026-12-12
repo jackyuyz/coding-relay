@@ -1,6 +1,6 @@
 # Coding Relay — Product & Engineering Specification
 
-**Version:** 1.1 (MVP specification, revised after product review)  
+**Version:** 1.2 (MVP specification, revised after product review and UI direction)  
 **Status:** Ready for implementation; not yet implemented or deployment-tested  
 **Product name:** Coding Relay  
 **Repository:** `coding-relay`  
@@ -11,6 +11,11 @@
 > A real-time multiplayer coding game where players take turns solving algorithmic challenges together in one shared editor.
 
 ### Revision history
+
+**1.2 (December 11, 2026)**: UI direction review.
+
+1. **Visual direction.** Relay Track is the selected look: black ground, Barlow / Barlow Condensed for the interface and JetBrains Mono for code, with the relay track as the signature element (Section 4.1). A mono-terminal look is kept as a possible second theme (Section 16).
+2. **Status colors.** Green now means "you can act" (your turn, ready, passed), amber means "soon or waiting on someone", red means "failed or error". On viewers' screens the active writer stays neutral; green marks only the viewer's own turn (Section 4.1).
 
 **1.1 (December 11, 2026)**: product-owner review. Material changes from 1.0:
 
@@ -178,7 +183,22 @@ Submit is the only server-judged action during play. It is limited so that the h
 
 ### 4.1 Design language
 
-Desktop-first, dark IDE-inspired design with game-like polish. Use a neutral charcoal/slate background, crisp typography, and restrained animation. Green means local editing authority, amber means the turn is ending, muted slate means waiting. Red is reserved for errors, not normal waiting. Provide text and icon equivalents for every color-coded state, keyboard accessibility, focus rings, and reduced-motion support. Use English UI for MVP. Do not require fullscreen or block the actual computer screen; only the game's editor and edit actions are locked.
+Desktop-first, dark IDE-inspired design with game-like polish, crisp typography and restrained animation. The selected visual direction is **Relay Track** ([design canvas](https://claude.ai/artifact/AhrmGcedJoEwfjhBu2JSmc)):
+
+- **Ground and type.** Black ground (pure black by default; a slightly lifted near-black is an allowed variant) with neutral raised panels. Barlow for interface text, Barlow Condensed for the wordmark, room code, timer and other numbers, JetBrains Mono for code.
+- **Signature element.** The relay track: every scheduled turn drawn as a lane segment grouped by round, with completed, current and upcoming states and an amber hatched exchange zone over the last 10 seconds of a turn. It appears in the game top bar, the lobby schedule preview, the results summary and the home page hero.
+- **Primary actions** that are not about the baton (Create a room, Start game, Play again) use a neutral light button. Green fill is reserved for `Pass baton`.
+
+Status colors carry meaning and appear wherever that meaning applies, including the home page and lobby:
+
+| Color | Meaning | Examples |
+| --- | --- | --- |
+| Green | You can act now | Your turn (editor perimeter, your lane, timer), `Pass baton`, ready players, passed tests, a solved game |
+| Amber | Soon, or waiting on someone | Exchange zone and the last 10 seconds, next-up notice, not-ready players, what blocks the start |
+| Red | Failed or error | Failed tests and Submits, errors, connection problems |
+| Neutral | Everything else | Other players' turns, completed and upcoming lanes, waiting states |
+
+On viewers' screens the active writer's lane and caret are neutral, never green; green marks only the viewer's own turn. Red is never used for normal waiting. Provide text and icon equivalents for every color-coded state, keyboard accessibility, focus rings, and reduced-motion support. Use English UI for MVP. Do not require fullscreen or block the actual computer screen; only the game's editor and edit actions are locked.
 
 ### 4.2 Home (`/`)
 
@@ -217,7 +237,7 @@ Desktop-first, dark IDE-inspired design with game-like polish. Use a neutral cha
 - Top bar: room code, mode, turn `k/S` and round, active player name, countdown and progress bar, Submits left and any Submit cooldown. Roster clearly differentiates current writer, next player, players who completed their turn this round and disconnected players.
 - Main area: problem description, examples, constraints and starter signature on the left (~30%); Monaco editor in center (primary flexible area); optional collapsible chat to the right. In Silent, reclaim chat space for editor. Bottom panel shows this player's local Run results (labeled as private to them), the team's Submit status and results, and bounded stdout/errors.
 - Local active state: thin bright green perimeter around workspace/editor with a restrained glow and an accessible `YOUR TURN — You can edit` label. On handoff, briefly pulse the border and animate baton movement across roster. At 10 seconds or less, add amber timer warning; keep green edit-authority indicator. Optional sound effects with mute control can follow after core UI.
-- Waiting state: visible `READ ONLY — {name} is coding`, lock icon, muted border, no editable input and no active Submit/Pass buttons. `Run local` stays available (Section 10.5). Others still see code updates; no masking unless future Blind Relay mode.
+- Waiting state: visible `READ ONLY — {name} is coding`, lock icon, muted border, the writer's lane drawn neutral (Section 4.1), no editable input and no active Submit/Pass buttons. `Run local` stays available (Section 10.5). Others still see code updates; no masking unless future Blind Relay mode.
 - Writer presence: viewers see the active writer's caret and selection, labeled with the writer's name and updated live. This is ephemeral and never persisted. `Follow writer` is on by default and keeps the writer's caret in view; manual scrolling pauses following and shows a `Resume following` control. Viewers' own cursors are never broadcast. On handoff, place the new writer's caret where the previous writer's caret was.
 - Next-up heads-up: the next eligible player (disconnected players are skipped) sees a persistent `NEXT` marker in the roster and a `You're up next` notice 10 seconds before a scheduled deadline, with an optional sound that has a mute control. An early pass gives no advance notice; the handoff animation is the signal.
 - Reconnecting / resyncing state: lock editor immediately, show banner, do not grant local edits until an authoritative snapshot is confirmed.
@@ -690,6 +710,7 @@ Each milestone should have a small reviewable commit sequence. After each, repor
 - **Voice chat:** LiveKit or WebRTC with consent/mute controls; disabled in Silent.
 - **Code Replay:** timeline of per-turn snapshots/diffs, later finer-grained events, playback and contribution analysis that does not mistake LOC for impact.
 - **More languages:** JavaScript, C++, Java, typed per-language harnesses and execution limits.
+- **Second theme:** a switchable mono-terminal theme (one monospace family throughout, line-drawn panels, inverse-video baton marker), using the same status colors and layout.
 - **Persistence:** Supabase Auth/PostgreSQL for optional accounts, permanent histories, problem packs and rankings; retain Redis for active matches.
 - **Scaling out:** shard rooms across several game-server instances by room code with sticky routing.
 - Public matchmaking, spectator roles, accessibility improvements for mobile coding, configurable turn strategies and educational experiment tooling.
